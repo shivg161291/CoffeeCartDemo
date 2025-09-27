@@ -41,7 +41,19 @@ public class PlayerController : MonoBehaviour
     }
     void HandleTouch()
     {
-        if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Ended)
+#if UNITY_EDITOR
+        if (Input.GetMouseButton(0))
+        {
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundMask))
+            {
+                targetPos = hit.point;
+                hasTarget = true;
+            }
+        }
+
+#else
+          if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Ended)
         {
             // ? Prevent moving if tapping on a UI button
             if (EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId))
@@ -54,15 +66,7 @@ public class PlayerController : MonoBehaviour
                 hasTarget = true;
             }
         }
-      /*  if (Input.GetMouseButton(0))
-        {
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundMask))
-            {
-                targetPos = hit.point;
-                hasTarget = true;
-            }
-        */
+#endif
     }
 
     void MoveToTarget()
